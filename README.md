@@ -280,12 +280,12 @@ SQLite üzerinde yapılan testler PostgreSQL constraint ve transaction davranı�
 
 `.github/workflows/ci.yml` üzerinden CI süreci yürütülür.
 
-Planlanan kontroller:
+Workflow kontrolleri:
 
 1. Ruff kod kalite kontrolü.
 2. Unit testleri.
-3. PostgreSQL 16 servisli entegrasyon testi.
-4. Alembic migration uygulaması.
+3. Mypy tip kontrolü.
+4. PostgreSQL 16 ve Redis testcontainers entegrasyon testleri, boş DB migration testi.
 
 Workflow push, pull request ve manuel tetikleme ile çalışacak şekilde tasarlanmıştır.
 
