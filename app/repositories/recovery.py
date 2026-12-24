@@ -61,7 +61,7 @@ async def recover_lost_bag_atomically(
         if previous is not None:
             if (
                 previous.canonical_request_hash != request_hash
-                or previous.lost_bag_id != lost_bag_id
+                or previous.bag_id != lost_bag_id
             ):
                 raise ValueError("IDEMPOTENCY_KEY_CONFLICT")
             return previous.response
