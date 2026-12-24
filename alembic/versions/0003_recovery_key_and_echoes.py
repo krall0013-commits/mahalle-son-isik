@@ -13,10 +13,16 @@ def upgrade() -> None:
     op.drop_constraint(
         "recovery_requests_pkey", "recovery_requests", type_="primary"
     )
+    op.alter_column(
+        "recovery_requests",
+        "lost_bag_id",
+        new_column_name="bag_id",
+        existing_type=sa.dialects.postgresql.UUID(as_uuid=True),
+    )
     op.create_primary_key(
         "recovery_requests_pkey",
         "recovery_requests",
-        ["recovery_request_id", "lost_bag_id"],
+        ["recovery_request_id", "bag_id"],
     )
 
     op.create_table(
@@ -59,6 +65,12 @@ def downgrade() -> None:
     op.drop_table("echoes")
     op.drop_constraint(
         "recovery_requests_pkey", "recovery_requests", type_="primary"
+    )
+    op.alter_column(
+        "recovery_requests",
+        "bag_id",
+        new_column_name="lost_bag_id",
+        existing_type=sa.dialects.postgresql.UUID(as_uuid=True),
     )
     op.create_primary_key(
         "recovery_requests_pkey",
