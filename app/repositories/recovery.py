@@ -91,16 +91,12 @@ async def recover_lost_bag_atomically(
                 "PlayerState contains an invalid item record"
             )
 
-        # MEMORY items do not contribute to the contractual slot-loss basis.
+        # Item selection is a product decision. Compute the contractual slot
+        # basis exactly, but do not infer which items should be selected.
         base_slots = 0
         recovered_slot_cost = 0
         for item in bag.items:
-            is_memory = (
-                item.get("is_memory") is True
-                or item.get("kind") == "MEMORY"
-                or item.get("type") == "MEMORY"
-            )
-            if is_memory:
+            if item.get("is_memory", False) is True:
                 continue
             slot_cost = item.get("slot_cost")
             if type(slot_cost) is not int or slot_cost < 1:
@@ -111,9 +107,10 @@ async def recover_lost_bag_atomically(
             recovered_slot_cost += slot_cost
 
         target_slots = lost_bag_target_slots(base_slots)
-        if recovered_slot_cost > target_slots:
+        if base_slots > 0:
             raise DecisionRequiredError(
-                "LostBag item selection by slot_cost requires a product decision"
+                f"LostBag item selection is pending product decision "
+                f"(base_slots={base_slots}, target_loss_slots={target_slots})"
             )
         if player.bag_slots + recovered_slot_cost > MAX_BAG_SLOTS:
             raise InsufficientBagCapacityError("INSUFFICIENT_BAG_CAPACITY")
