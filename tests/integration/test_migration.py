@@ -1,15 +1,21 @@
 import os
 import subprocess
+import sys
 
+import psycopg
 import pytest
 
 
 @pytest.mark.integration
 def test_alembic_upgrade_head(postgres_url):
+    plain_url = postgres_url.replace("postgresql+psycopg://", "postgresql://")
+    with psycopg.connect(plain_url, autocommit=True) as connection:
+        connection.execute("DROP SCHEMA public CASCADE")
+        connection.execute("CREATE SCHEMA public")
     env = os.environ.copy()
     env["DATABASE_URL"] = postgres_url
     result = subprocess.run(
-        ["alembic", "upgrade", "head"],
+        [sys.executable, "-m", "alembic", "upgrade", "head"],
         cwd=".",
         check=False,
         env=env,

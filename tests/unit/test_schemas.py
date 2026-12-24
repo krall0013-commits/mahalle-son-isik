@@ -6,12 +6,12 @@ from app.schemas.runs import CheckpointInput, RunStartRequest
 
 def test_run_start_strict_integer():
     with pytest.raises(ValidationError):
-        RunStartRequest(owner_id="player", ttl_ms=1.0)
+        RunStartRequest(ttl_ms=1.0)
 
 
 def test_run_start_rejects_bool_integer():
     with pytest.raises(ValidationError):
-        RunStartRequest(owner_id="player", ttl_ms=True)
+        RunStartRequest(ttl_ms=True)
 
 
 def test_checkpoint_received_via_is_strict():

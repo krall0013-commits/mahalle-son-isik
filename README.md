@@ -138,21 +138,43 @@ Domain katmanında enjekte edilebilir `Clock` kullanılır.
 - Başarısız kapasite kontrolü oyuncu veya LostBag durumunu değiştirmemelidir.
 - Echo üretim tetikleyicisi ayrı ürün kararıdır; tablo altyapısının bulunması üretim kuralının onaylandığı anlamına gelmez.
 
-## 5. Geliştirme durumu
+## 5. Uygulama durumu
 
-Proje dilimler hâlinde geliştirilmektedir.
+Run start, owner-scoped lookup, opaque checkpoint batch persistence, finish
+idempotency, recovery when all LostBag items fit the approved target, and TTL
+expiration are implemented. PostgreSQL is authoritative; checkpoint HTTP 200
+is returned only after the transaction commits. The ARQ worker expires runs
+every 30 seconds and stores its `sys_expire_<run_id>` finish result atomically.
 
 | Dilim | Kapsam | Durum |
 | --- | --- | --- |
-| Slice 1 | Saf domain modülleri ve unit testleri | Kod hazır; 62 test geçtiği raporlandı |
-| Slice 2 | SQLAlchemy modelleri ve Alembic migration | İskelet hazır; PostgreSQL doğrulaması ve açık maddeler bekliyor |
-| Slice 3 | Pydantic şemaları ve FastAPI run endpoint'leri | Bekliyor |
-| Slice 4 | Redis entegrasyonu ve rate limit | Bekliyor |
-| Slice 5 | ARQ TTL worker | Bekliyor |
-| Slice 6 | PostgreSQL ve Redis entegrasyon testleri | Bekliyor |
-| Slice 7 | Kabul ve uçtan uca testler | Bekliyor |
+| Slice 1 | Saf domain modülleri ve unit testleri | Uygulandı; unit suite ile doğrulanıyor |
+| Slice 2 | SQLAlchemy modelleri ve Alembic migration | PostgreSQL migration testleri mevcut |
+| Slice 3 | Run, checkpoint ve finish API'leri | Uygulandı; bearer auth ile korumalı |
+| Slice 4 | Redis entegrasyonu | Echo adapter mevcut; üretim trigger'ı bekliyor |
+| Slice 5 | ARQ TTL worker | 30 saniyede bir; atomik PostgreSQL terminal kaydı |
+| Slice 6 | PostgreSQL ve Redis entegrasyon testleri | testcontainers ile test ediliyor |
+| Slice 7 | Kabul ve uçtan uca testler | Run/checkpoint/finish acceptance testleri mevcut |
 
 > **Önemli:** Slice 1 için bildirilen 62 test sonucu henüz bu README kapsamında bağımsız olarak yeniden doğrulanmış değildir. Slice 2'nin tamamlandığı veya migration'ın gerçek PostgreSQL üzerinde doğrulandığı iddia edilmemektedir.
+
+*Güncelleme:* Yukarıdaki uyarı önceki geliştirme durumuna ilişkindir. Alembic
+migration artık boş PostgreSQL üzerinde test edilir; integration suite gerçek
+PostgreSQL ve Redis testcontainers kullanır.
+
+Finish hash SHA-256 ile canonical UTF-8 JSON üzerinden hesaplanır: object
+key'leri sıralı, separator'lar kompakt, Unicode korunur, NaN/Infinity reddedilir.
+Hash girdisi `run_id`, `terminal_status` ve opak `payload` içerir;
+`finish_request_id` Model A idempotency key'idir ve hash'e dahil değildir.
+Event sözleşmesi kesinleşene kadar finish sonucu `UNVERIFIED` kalır.
+
+API, `OWNER_HASH_SALT` ile doğrulanan `player-id.expires_at_utc_ms.hex_hmac_sha256`
+bearer token gerektirir. Token'ları güvenilir identity provider üretmelidir;
+süresi geçmiş token'lar reddedilir.
+
+Recovery, LostBag item sayısı `ceil(0.40 * base_slots)` hedefini aşmıyorsa
+item'ların tamamını alır. Yetersiz kapasitede değişiklik yapmaz; alt küme
+seçimi gerektiren durumda `DECISION_REQUIRED` döner.
 
 ## 6. Kurulum
 
@@ -288,9 +310,9 @@ Aşağıdaki konular ayrı karar ve doğrulama gerektirir:
 
 - Echo üretim tetikleyicisinin kesinleştirilmesi.
 - `TIMESTAMP_INCONSISTENT` flag'inin TDD'ye eklenmesi veya kaldırılması.
-- LostBag item seçimi ve hedef slot aşımı davranışı.
-- `request_hash` canonical JSON ve hash algoritmasının kesinleştirilmesi.
-- `ALREADY_RECOVERED` audit kaydı davranışı.
+- LostBag hedefini aşan item'lar arasında seçim davranışı.
+- Finish event'lerinin doğrulama şemasının kesinleşmesi.
+- Finish event'lerinin doğrulama şeması.
 - Rate limit eşiklerinin üretim ölçümleriyle değerlendirilmesi.
 - Gerçek zamanlı eşli oyun.
 

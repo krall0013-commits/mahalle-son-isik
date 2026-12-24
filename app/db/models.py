@@ -99,6 +99,20 @@ class FinishRequest(Base):
     created_at_utc_ms: Mapped[int] = mapped_column(BigInteger, nullable=False)
 
 
+class RecoveryRequest(Base):
+    __tablename__ = "recovery_requests"
+
+    recovery_request_id: Mapped[str] = mapped_column(String(128), primary_key=True)
+    lost_bag_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("lost_bags.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    canonical_request_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    response: Mapped[dict[str, object]] = mapped_column(JsonDocument, nullable=False)
+    created_at_utc_ms: Mapped[int] = mapped_column(BigInteger, nullable=False)
+
+
 class PlayerState(Base):
     __tablename__ = "player_states"
     __table_args__ = (
@@ -111,6 +125,9 @@ class PlayerState(Base):
     bag_slots: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     state: Mapped[dict[str, object]] = mapped_column(
         JsonDocument, nullable=False, default=dict
+    )
+    items: Mapped[list[dict[str, object]]] = mapped_column(
+        JsonDocument, nullable=False, default=list
     )
     updated_at_utc_ms: Mapped[int] = mapped_column(BigInteger, nullable=False)
 

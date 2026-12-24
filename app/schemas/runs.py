@@ -14,13 +14,11 @@ PositiveSequence = Annotated[StrictInt, Field(ge=1)]
 
 
 class RunStartRequest(StrictSchema):
-    owner_id: Annotated[StrictStr, Field(min_length=1, max_length=128)]
     ttl_ms: PositiveMs
 
 
 class RunResponse(StrictSchema):
     run_id: UUID
-    owner_id: str
     status: RunStatus
     verification_status: VerificationStatus | None
     created_at_utc_ms: StrictInt
@@ -54,3 +52,49 @@ class CheckpointBatchResponse(StrictSchema):
     run_id: UUID
     persisted_count: StrictInt
     accepted: bool
+
+
+class FinishRequest(StrictSchema):
+    finish_request_id: Annotated[StrictStr, Field(min_length=1, max_length=128)]
+    terminal_status: RunStatus
+    payload: dict[str, object]
+
+    @field_validator("terminal_status", mode="before")
+    @classmethod
+    def parse_terminal_status(cls, value: object) -> RunStatus:
+        if isinstance(value, RunStatus):
+            return value
+        if type(value) is str:
+            try:
+                return RunStatus(value)
+            except ValueError as error:
+                raise ValueError("terminal_status is invalid") from error
+        raise ValueError("terminal_status is invalid")
+
+    @field_validator("terminal_status")
+    @classmethod
+    def terminal_only(cls, value: RunStatus) -> RunStatus:
+        if value is RunStatus.ACTIVE:
+            raise ValueError("terminal_status must be EXTRACTED or COLLAPSED")
+        if value is RunStatus.EXPIRED:
+            raise ValueError("EXPIRED is reserved for the TTL worker")
+        return value
+
+
+class FinishResponse(StrictSchema):
+    run_id: UUID
+    status: RunStatus
+    verification_status: VerificationStatus
+    finished_at_utc_ms: StrictInt
+    payload: dict[str, object]
+
+
+class RecoveryRequest(StrictSchema):
+    recovery_request_id: Annotated[StrictStr, Field(min_length=1, max_length=128)]
+
+
+class RecoveryResponse(StrictSchema):
+    lost_bag_id: UUID
+    recovered_at_utc_ms: StrictInt
+    recovered_item_count: StrictInt
+    bag_slots: StrictInt
