@@ -106,7 +106,7 @@ class RecoveryRequest(Base):
     __tablename__ = "recovery_requests"
 
     recovery_request_id: Mapped[str] = mapped_column(String(128), primary_key=True)
-    lost_bag_id: Mapped[uuid.UUID] = mapped_column(
+    bag_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True),
         ForeignKey("lost_bags.id", ondelete="CASCADE"),
         primary_key=True,
@@ -175,7 +175,7 @@ class Echo(Base):
     )
 
     echo_id: Mapped[str] = mapped_column(String(128), primary_key=True)
-    tile_id: Mapped[str] = mapped_column(String(128), nullable=False, index=True)
+    tile_id: Mapped[str] = mapped_column(String(128), nullable=False)
     kind: Mapped[str] = mapped_column(String(64), nullable=False)
     owner_id_hash: Mapped[str] = mapped_column(String(128), nullable=False)
     owner_tier: Mapped[str | None] = mapped_column(String(32), nullable=True)
