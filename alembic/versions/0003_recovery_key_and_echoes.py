@@ -12,9 +12,7 @@ depends_on = None
 
 
 def upgrade() -> None:
-    op.drop_constraint(
-        "recovery_requests_pkey", "recovery_requests", type_="primary"
-    )
+    op.drop_constraint("recovery_requests_pkey", "recovery_requests", type_="primary")
     op.alter_column(
         "recovery_requests",
         "lost_bag_id",
@@ -65,9 +63,7 @@ def downgrade() -> None:
     op.drop_index("ix_echoes_tile_expires", table_name="echoes")
     op.drop_index("ix_echoes_tile_id", table_name="echoes")
     op.drop_table("echoes")
-    op.drop_constraint(
-        "recovery_requests_pkey", "recovery_requests", type_="primary"
-    )
+    op.drop_constraint("recovery_requests_pkey", "recovery_requests", type_="primary")
     op.alter_column(
         "recovery_requests",
         "bag_id",
