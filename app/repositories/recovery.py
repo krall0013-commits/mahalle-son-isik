@@ -49,12 +49,13 @@ async def recover_lost_bag_atomically(
 
     async with session.begin():
         await session.execute(
-            text("SELECT pg_advisory_xact_lock(hashtextextended(:request_id, 0))"),
-            {"request_id": recovery_request_id},
+            text("SELECT pg_advisory_xact_lock(hashtextextended(:request_key, 0))"),
+            {"request_key": f"{recovery_request_id}:{lost_bag_id}"},
         )
         previous = await session.scalar(
             select(RecoveryRequest).where(
-                RecoveryRequest.recovery_request_id == recovery_request_id
+                RecoveryRequest.recovery_request_id == recovery_request_id,
+                RecoveryRequest.lost_bag_id == lost_bag_id,
             )
         )
         if previous is not None:
@@ -83,13 +84,6 @@ async def recover_lost_bag_atomically(
         if player is None:
             raise LostBagNotFoundError("PlayerState not found")
 
-        target_slots = lost_bag_target_slots(bag.base_slots)
-        if len(bag.items) > target_slots:
-            raise DecisionRequiredError(
-                "LostBag item selection exceeds the approved target slot count"
-            )
-        if player.bag_slots + len(bag.items) > MAX_BAG_SLOTS:
-            raise InsufficientBagCapacityError("INSUFFICIENT_BAG_CAPACITY")
         if any(not isinstance(item, dict) for item in bag.items):
             raise RecoveryUnavailableError("LostBag contains an invalid item record")
         if any(not isinstance(item, dict) for item in player.items):
@@ -97,8 +91,35 @@ async def recover_lost_bag_atomically(
                 "PlayerState contains an invalid item record"
             )
 
+        # MEMORY items do not contribute to the contractual slot-loss basis.
+        base_slots = 0
+        recovered_slot_cost = 0
+        for item in bag.items:
+            is_memory = (
+                item.get("is_memory") is True
+                or item.get("kind") == "MEMORY"
+                or item.get("type") == "MEMORY"
+            )
+            if is_memory:
+                continue
+            slot_cost = item.get("slot_cost")
+            if type(slot_cost) is not int or slot_cost < 1:
+                raise RecoveryUnavailableError(
+                    "LostBag item has an invalid slot_cost"
+                )
+            base_slots += slot_cost
+            recovered_slot_cost += slot_cost
+
+        target_slots = lost_bag_target_slots(base_slots)
+        if recovered_slot_cost > target_slots:
+            raise DecisionRequiredError(
+                "LostBag item selection by slot_cost requires a product decision"
+            )
+        if player.bag_slots + recovered_slot_cost > MAX_BAG_SLOTS:
+            raise InsufficientBagCapacityError("INSUFFICIENT_BAG_CAPACITY")
+
         player.items = [*player.items, *bag.items]
-        player.bag_slots += len(bag.items)
+        player.bag_slots += recovered_slot_cost
         player.updated_at_utc_ms = now
         bag.recovered_at_utc_ms = now
         response = {
