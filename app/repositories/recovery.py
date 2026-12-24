@@ -55,7 +55,7 @@ async def recover_lost_bag_atomically(
         previous = await session.scalar(
             select(RecoveryRequest).where(
                 RecoveryRequest.recovery_request_id == recovery_request_id,
-                RecoveryRequest.lost_bag_id == lost_bag_id,
+                RecoveryRequest.bag_id == lost_bag_id,
             )
         )
         if previous is not None:
@@ -128,7 +128,7 @@ async def recover_lost_bag_atomically(
         session.add(
             RecoveryRequest(
                 recovery_request_id=recovery_request_id,
-                lost_bag_id=lost_bag_id,
+                bag_id=lost_bag_id,
                 canonical_request_hash=request_hash,
                 response=response,
                 created_at_utc_ms=now,
