@@ -9,9 +9,12 @@ from sqlalchemy import (
     CheckConstraint,
     Enum,
     ForeignKey,
+    Float,
+    Index,
     Integer,
     String,
     UniqueConstraint,
+    text,
 )
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
@@ -106,7 +109,7 @@ class RecoveryRequest(Base):
     lost_bag_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True),
         ForeignKey("lost_bags.id", ondelete="CASCADE"),
-        nullable=False,
+        primary_key=True,
     )
     canonical_request_hash: Mapped[str] = mapped_column(String(64), nullable=False)
     response: Mapped[dict[str, object]] = mapped_column(JsonDocument, nullable=False)
@@ -144,3 +147,40 @@ class LostBag(Base):
     items: Mapped[list[dict[str, object]]] = mapped_column(JsonDocument, nullable=False)
     created_at_utc_ms: Mapped[int] = mapped_column(BigInteger, nullable=False)
     recovered_at_utc_ms: Mapped[int | None] = mapped_column(BigInteger)
+
+
+class Echo(Base):
+    """Persistent Echo record; production creation remains decision-gated."""
+
+    __tablename__ = "echoes"
+    __table_args__ = (
+        CheckConstraint(
+            "drain_reduction >= 0 AND drain_reduction <= 0.25",
+            name="ck_echoes_drain_reduction_range",
+        ),
+        CheckConstraint(
+            "base_priority >= 0 AND base_priority <= 1",
+            name="ck_echoes_base_priority_range",
+        ),
+        CheckConstraint(
+            "expires_at_utc_ms > created_at_utc_ms",
+            name="ck_echoes_expiry_after_creation",
+        ),
+        Index(
+            "ix_echoes_tile_expires",
+            "tile_id",
+            "expires_at_utc_ms",
+            postgresql_where=text("revoked_at_utc_ms IS NULL"),
+        ),
+    )
+
+    echo_id: Mapped[str] = mapped_column(String(128), primary_key=True)
+    tile_id: Mapped[str] = mapped_column(String(128), nullable=False, index=True)
+    kind: Mapped[str] = mapped_column(String(64), nullable=False)
+    owner_id_hash: Mapped[str] = mapped_column(String(128), nullable=False)
+    owner_tier: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    drain_reduction: Mapped[float] = mapped_column(Float, nullable=False)
+    base_priority: Mapped[float] = mapped_column(Float, nullable=False)
+    created_at_utc_ms: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    expires_at_utc_ms: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    revoked_at_utc_ms: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
