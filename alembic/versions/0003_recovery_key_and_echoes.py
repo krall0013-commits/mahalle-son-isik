@@ -1,6 +1,8 @@
 """Align recovery idempotency and add persistent Echo records."""
 
 import sqlalchemy as sa
+from sqlalchemy.dialects import postgresql
+
 from alembic import op
 
 revision = "0003_recovery_key_and_echoes"
@@ -17,7 +19,7 @@ def upgrade() -> None:
         "recovery_requests",
         "lost_bag_id",
         new_column_name="bag_id",
-        existing_type=sa.dialects.postgresql.UUID(as_uuid=True),
+        existing_type=postgresql.UUID(as_uuid=True),
     )
     op.create_primary_key(
         "recovery_requests_pkey",
