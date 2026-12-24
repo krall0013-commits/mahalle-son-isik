@@ -148,19 +148,15 @@ every 30 seconds and stores its `sys_expire_<run_id>` finish result atomically.
 
 | Dilim | Kapsam | Durum |
 | --- | --- | --- |
-| Slice 1 | Saf domain modülleri ve unit testleri | Uygulandı; unit suite ile doğrulanıyor |
-| Slice 2 | SQLAlchemy modelleri ve Alembic migration | PostgreSQL migration testleri mevcut |
-| Slice 3 | Run, checkpoint ve finish API'leri | Uygulandı; bearer auth ile korumalı |
-| Slice 4 | Redis entegrasyonu | Echo adapter mevcut; üretim trigger'ı bekliyor |
-| Slice 5 | ARQ TTL worker | 30 saniyede bir; atomik PostgreSQL terminal kaydı |
-| Slice 6 | PostgreSQL ve Redis entegrasyon testleri | testcontainers ile test ediliyor |
-| Slice 7 | Kabul ve uçtan uca testler | Run/checkpoint/finish acceptance testleri mevcut |
+| Slice 1 | Saf domain modülleri ve unit testleri | Kod mevcut; bu PR başlığı altında bağımsız test sonucu doğrulanmadı |
+| Slice 2 | SQLAlchemy modelleri ve Alembic migration | Kod mevcut; gerçek PostgreSQL migration sonucu doğrulanmadı |
+| Slice 3 | Run, checkpoint ve finish API'leri | Kod mevcut; uçtan uca çalışma doğrulaması bekliyor |
+| Slice 4 | Redis entegrasyonu | Echo cache adapter mevcut; üretim trigger'ı bekliyor |
+| Slice 5 | ARQ TTL worker | 30 saniyelik cron ve atomik terminal kayıt kodu mevcut; çalışan job kanıtı yok |
+| Slice 6 | PostgreSQL ve Redis entegrasyon testleri | Testler mevcut; bu PR için başarılı çalıştırma kanıtı yok |
+| Slice 7 | Kabul ve uçtan uca testler | Testler mevcut; bu PR için başarılı çalıştırma kanıtı yok |
 
-> **Önemli:** Slice 1 için bildirilen 62 test sonucu henüz bu README kapsamında bağımsız olarak yeniden doğrulanmış değildir. Slice 2'nin tamamlandığı veya migration'ın gerçek PostgreSQL üzerinde doğrulandığı iddia edilmemektedir.
-
-*Güncelleme:* Yukarıdaki uyarı önceki geliştirme durumuna ilişkindir. Alembic
-migration artık boş PostgreSQL üzerinde test edilir; integration suite gerçek
-PostgreSQL ve Redis testcontainers kullanır.
+> **Doğrulama durumu:** Kodun depoda bulunması testlerin geçtiğini göstermez. Bu README güncellemesi sırasında PR head SHA `0fb1bec2c6310b289917f700b809875df233cd1a` için GitHub Actions koşusu `action_required` durumundadır; job başlatıldığına veya CI'ın başarılı olduğuna dair kanıt yoktur. Önceden bildirilen yerel test sonuçları bağımsız olarak yeniden çalıştırılmadığından burada başarı olarak sunulmamaktadır.
 
 Finish hash SHA-256 ile canonical UTF-8 JSON üzerinden hesaplanır: object
 key'leri sıralı, separator'lar kompakt, Unicode korunur, NaN/Infinity reddedilir.
@@ -312,7 +308,6 @@ Aşağıdaki konular ayrı karar ve doğrulama gerektirir:
 - `TIMESTAMP_INCONSISTENT` flag'inin TDD'ye eklenmesi veya kaldırılması.
 - LostBag hedefini aşan item'lar arasında seçim davranışı.
 - Finish event'lerinin doğrulama şemasının kesinleşmesi.
-- Finish event'lerinin doğrulama şeması.
 - Rate limit eşiklerinin üretim ölçümleriyle değerlendirilmesi.
 - Gerçek zamanlı eşli oyun.
 
