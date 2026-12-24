@@ -87,9 +87,7 @@ async def recover_lost_bag_atomically(
         if any(not isinstance(item, dict) for item in bag.items):
             raise RecoveryUnavailableError("LostBag contains an invalid item record")
         if any(not isinstance(item, dict) for item in player.items):
-            raise RecoveryUnavailableError(
-                "PlayerState contains an invalid item record"
-            )
+            raise RecoveryUnavailableError("PlayerState contains an invalid item record")
 
         # Item selection is a product decision. Compute the contractual slot
         # basis exactly, but do not infer which items should be selected.
@@ -100,9 +98,7 @@ async def recover_lost_bag_atomically(
                 continue
             slot_cost = item.get("slot_cost")
             if type(slot_cost) is not int or slot_cost < 1:
-                raise RecoveryUnavailableError(
-                    "LostBag item has an invalid slot_cost"
-                )
+                raise RecoveryUnavailableError("LostBag item has an invalid slot_cost")
             base_slots += slot_cost
             recovered_slot_cost += slot_cost
 
