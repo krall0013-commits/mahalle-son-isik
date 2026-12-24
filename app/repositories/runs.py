@@ -59,9 +59,7 @@ async def append_checkpoint_batch(
     clock: Clock = system_clock_ms,
 ) -> int:
     run = await session.scalar(
-        select(Run)
-        .where(Run.id == run_id, Run.owner_id == owner_id)
-        .with_for_update()
+        select(Run).where(Run.id == run_id, Run.owner_id == owner_id).with_for_update()
     )
     if run is None:
         raise RunNotFoundError("run not found")

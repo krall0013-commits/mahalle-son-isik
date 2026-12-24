@@ -3,7 +3,7 @@
 from typing import Annotated
 from uuid import UUID
 
-from pydantic import Field, StrictInt, StrictStr
+from pydantic import Field, StrictInt, StrictStr, field_validator
 
 from app.db.models import ReceivedVia
 from app.domain.verifier import RunStatus, VerificationStatus
@@ -32,6 +32,18 @@ class CheckpointInput(StrictSchema):
     event_id: Annotated[StrictStr, Field(min_length=1, max_length=128)]
     received_via: ReceivedVia
     payload: dict[str, object]
+
+    @field_validator("received_via", mode="before")
+    @classmethod
+    def parse_received_via(cls, value: object) -> ReceivedVia:
+        if isinstance(value, ReceivedVia):
+            return value
+        if type(value) is str:
+            try:
+                return ReceivedVia(value)
+            except ValueError as error:
+                raise ValueError("received_via must be SYNC or BUFFERED") from error
+        raise ValueError("received_via must be SYNC or BUFFERED")
 
 
 class CheckpointBatchRequest(StrictSchema):

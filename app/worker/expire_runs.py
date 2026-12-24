@@ -38,5 +38,5 @@ async def expire_runs_task(ctx: dict[str, object]) -> int:
     session_factory = ctx["session_factory"]
     if not callable(session_factory):
         raise TypeError("session_factory must be callable")
-    async with session_factory() as session:  # type: ignore[operator]
+    async with session_factory() as session:
         return await expire_due_runs(session)

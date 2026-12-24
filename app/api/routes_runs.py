@@ -10,7 +10,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.db.models import Run
 from app.db.session import get_session
 from app.domain.rules import DomainValidationError
-from app.domain.verifier import RunStatus
 from app.repositories.runs import (
     CheckpointBudgetError,
     DuplicateCheckpointError,
@@ -81,7 +80,11 @@ async def add_checkpoints(
             )
     except RunNotFoundError as error:
         raise HTTPException(status_code=404, detail=str(error)) from error
-    except (RunNotActiveError, CheckpointBudgetError, DuplicateCheckpointError) as error:
+    except (
+        RunNotActiveError,
+        CheckpointBudgetError,
+        DuplicateCheckpointError,
+    ) as error:
         raise HTTPException(status_code=409, detail=str(error)) from error
     except DomainValidationError as error:
         raise HTTPException(status_code=422, detail=str(error)) from error

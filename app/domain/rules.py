@@ -3,7 +3,6 @@
 import math
 from typing import TypeGuard
 
-
 MAX_CHECKPOINTS = 600
 MAX_BAG_SLOTS = 8
 MAX_TOTAL_DRAIN_REDUCTION = 0.30
@@ -38,8 +37,7 @@ def validate_total_drain_reduction(value: object) -> float:
     reduction = require_finite_number(value, "total_drain_reduction")
     if not 0 <= reduction <= MAX_TOTAL_DRAIN_REDUCTION:
         raise DomainValidationError(
-            f"total_drain_reduction must be between 0 and "
-            f"{MAX_TOTAL_DRAIN_REDUCTION}"
+            f"total_drain_reduction must be between 0 and {MAX_TOTAL_DRAIN_REDUCTION}"
         )
     return reduction
 

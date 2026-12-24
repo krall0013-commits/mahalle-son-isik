@@ -4,12 +4,12 @@ import enum
 import uuid
 
 from sqlalchemy import (
+    JSON,
     BigInteger,
     CheckConstraint,
     Enum,
     ForeignKey,
     Integer,
-    JSON,
     String,
     UniqueConstraint,
 )
@@ -57,7 +57,9 @@ class Run(Base):
         nullable=True,
     )
     created_at_utc_ms: Mapped[int] = mapped_column(BigInteger, nullable=False)
-    expires_at_utc_ms: Mapped[int] = mapped_column(BigInteger, nullable=False, index=True)
+    expires_at_utc_ms: Mapped[int] = mapped_column(
+        BigInteger, nullable=False, index=True
+    )
     finished_at_utc_ms: Mapped[int | None] = mapped_column(BigInteger)
     checkpoints: Mapped[list["Checkpoint"]] = relationship(
         back_populates="run", cascade="all, delete-orphan"
@@ -100,12 +102,16 @@ class FinishRequest(Base):
 class PlayerState(Base):
     __tablename__ = "player_states"
     __table_args__ = (
-        CheckConstraint("bag_slots >= 0 AND bag_slots <= 8", name="ck_player_bag_slots"),
+        CheckConstraint(
+            "bag_slots >= 0 AND bag_slots <= 8", name="ck_player_bag_slots"
+        ),
     )
 
     player_id: Mapped[str] = mapped_column(String(128), primary_key=True)
     bag_slots: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
-    state: Mapped[dict[str, object]] = mapped_column(JsonDocument, nullable=False, default=dict)
+    state: Mapped[dict[str, object]] = mapped_column(
+        JsonDocument, nullable=False, default=dict
+    )
     updated_at_utc_ms: Mapped[int] = mapped_column(BigInteger, nullable=False)
 
 
