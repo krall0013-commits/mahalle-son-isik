@@ -15,3 +15,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "mahalle-mobile"
 include(":composeApp")
+include(":androidApp")
