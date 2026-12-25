@@ -8,7 +8,11 @@ plugins {
 kotlin {
     android {
         namespace = "com.mahalle.sonisik.shared"
-        compileSdk = 37
+        compileSdk {
+            version = release(37) {
+                minorApiLevel = 2
+            }
+        }
         minSdk = 24
     }
 
