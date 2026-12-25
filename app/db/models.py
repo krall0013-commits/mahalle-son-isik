@@ -166,6 +166,7 @@ class Echo(Base):
             "expires_at_utc_ms > created_at_utc_ms",
             name="ck_echoes_expiry_after_creation",
         ),
+        Index("ix_echoes_tile_id", "tile_id"),
         Index(
             "ix_echoes_tile_expires",
             "tile_id",
