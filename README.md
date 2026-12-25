@@ -34,7 +34,7 @@ Gerçek zamanlı eşli oyun ilk MVP kapsamının dışındadır; sonraki sürüm
 | Entegrasyon testleri | testcontainers / PostgreSQL servisi |
 | Kod kalitesi | Ruff, mypy |
 
-PostgreSQL kalıcı verinin doğruluk kaynağıdır. Redis hızlandırıcı ve geçici veri katmanı olarak kullanılır.
+PostgreSQL kalıcı verinin doğruluk kaynağıdır. Redis hızlandırıcı ve geçici veri katmanı olarak kullanılır.\n\nMobil istemci Kotlin Multiplatform + Compose Multiplatform kullanır; ortak arayüz ve platform bağımlı giriş noktaları ayrıdır.
 
 ## 3. Mimari
 
@@ -42,7 +42,7 @@ Proje, saf domain mantığını altyapı ve API katmanlarından ayırır.
 
 ```text
 mahalle-son-isik/
-├── app/
+├── mobile/\n│   ├── composeApp/       # ortak Compose UI + iOS framework\n│   ├── androidApp/       # Android uygulama kabuğu\n│   ├── iosApp/           # SwiftUI host kaynakları\n│   └── gradle/           # mobil build sürümleri\n├── app/
 │   ├── api/
 │   │   ├── routes_runs.py
 │   │   ├── routes_recovery.py
@@ -85,9 +85,9 @@ mahalle-son-isik/
 └── README.md
 ```
 
-Bu ağaç hedef mimariyi gösterir. Henüz oluşturulmamış modüller geliştirme dilimleri kapsamında tamamlanacaktır.
+Ağaç, mevcut depo iskeletini gösterir; bazı platform yapılandırmaları (özellikle Xcode proje dosyası) henüz oluşturulmamıştır.
 
-## 4. Temel teknik ilkeler
+## 4. Mobil istemci\n\nMobil teknoloji kararı: **Kotlin Multiplatform + Compose Multiplatform**. `mobile/composeApp` ortak UI ve Kotlin/Native framework'ünü, `mobile/androidApp` Android launcher uygulamasını, `mobile/iosApp` SwiftUI host kaynaklarını içerir. Bu dilim yalnızca uygulama kabuğudur; oyun mekaniği, yerel simülasyon, offline checkpoint saklama, kimlik doğrulama, API bağlantısı ve Recovery akışı uygulanmış değildir. Xcode proje/signing dosyaları henüz yoktur. Ayrıntı: [mobile/README.md](mobile/README.md).\n\n## 5. Temel teknik ilkeler
 
 ### Sunucu otoritesi
 
@@ -137,7 +137,7 @@ Domain katmanında enjekte edilebilir `Clock` kullanılır.
 - Başarısız kapasite kontrolü oyuncu veya LostBag durumunu değiştirmemelidir.
 - Echo üretim tetikleyicisi ayrı ürün kararıdır; tablo altyapısının bulunması üretim kuralının onaylandığı anlamına gelmez.
 
-## 5. Uygulama durumu
+## 6. Uygulama durumu
 
 Run start, owner-scoped lookup, opaque checkpoint batch persistence, finish
 idempotency, Recovery, persistent Echo records, and TTL expiration code are
@@ -184,7 +184,7 @@ kanıt olarak kaydedilmemiştir. Echo üretim tetikleyicisi ve bellek dışı Lo
 item seçimi ürün kararı beklemektedir. `IDEMPOTENCY_KEY_CONFLICT` mevcut
 davranışı TDD v0.2.4 kararı gelene kadar değiştirilmez.
 
-## 6. Kurulum
+## 7. Kurulum
 
 Python 3.12 ve PostgreSQL gereklidir.
 
@@ -226,7 +226,7 @@ Copy-Item .env.example .env
 
 `.env` içerisindeki bağlantı ve gizli anahtar değerlerini kendi ortamına göre düzenle.
 
-## 7. Veritabanı migration
+## 8. Veritabanı migration
 
 Migration'ları uygulamak için:
 
@@ -248,7 +248,7 @@ alembic history
 
 Migration işlemleri gerçek PostgreSQL üzerinde doğrulanmalıdır.
 
-## 8. Testler
+## 9. Testler
 
 Unit testleri:
 
@@ -284,7 +284,7 @@ Test raporlarında `PASSED`, `FAILED`, `SKIPPED` ve `NOT RUN` durumları birbiri
 
 SQLite üzerinde yapılan testler PostgreSQL constraint ve transaction davranışının doğrulandığı anlamına gelmez.
 
-## 9. GitHub Actions
+## 10. GitHub Actions
 
 `.github/workflows/ci.yml` üzerinden CI süreci yürütülür.
 
@@ -295,11 +295,11 @@ Workflow kontrolleri:
 3. Mypy tip kontrolü.
 4. PostgreSQL 16 ve Redis testcontainers entegrasyon testleri, boş DB migration testi.
 
-Workflow push, pull request ve manuel tetikleme ile çalışacak şekilde tasarlanmıştır.
+Workflow push, pull request ve manuel tetikleme ile çalışacak şekilde tasarlanmıştır. Mobil istemci için `.github/workflows/mobile-ci.yml` ayrı Android debug APK ve iOS Simulator framework build işleri tanımlar; gerçek sonuçlar ilgili CI koşusu tamamlandıktan sonra kaydedilir.
 
 CI'ın başarılı olduğu ancak GitHub Actions üzerinde gerçek bir başarılı koşu görüldüğünde kabul edilir.
 
-## 10. Güvenlik ve yapılandırma
+## 11. Güvenlik ve yapılandırma
 
 Aşağıdaki değerler ortam değişkenleri üzerinden sağlanır:
 
@@ -312,7 +312,7 @@ Gerçek gizli anahtarlar, parolalar veya bağlantı bilgileri Git deposuna eklen
 
 `.env` dosyası sürüm kontrolüne alınmamalıdır.
 
-## 11. Kapsam dışı ve bekleyen kararlar
+## 12. Kapsam dışı ve bekleyen kararlar
 
 Aşağıdaki konular ayrı karar ve doğrulama gerektirir:
 
@@ -325,7 +325,7 @@ Aşağıdaki konular ayrı karar ve doğrulama gerektirir:
 
 Bu konular sessizce uygulanmış veya onaylanmış kabul edilmemelidir.
 
-## 12. Proje ilkesi
+## 13. Proje ilkesi
 
 Bu projede tasarım kararı, uygulama izni ve doğrulanmış tamamlanma birbirinden ayrılır.
 
