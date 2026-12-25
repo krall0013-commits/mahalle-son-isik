@@ -66,7 +66,7 @@ fun App() {
     LaunchedEffect(lanternOn, powered) {
         while (lanternOn && !powered) {
             delay(250)
-            light = (light - 1.25f).coerceAtLeast(0f)
+            light = (light - 0.14f).coerceAtLeast(0f)
             if (light <= 0f) {
                 lanternOn = false
                 collapsed = true
@@ -148,6 +148,8 @@ fun App() {
                 if (powered) {
                     Text("Tek lamba artık kalıcı yanıyor. İlk sokak yeniden nefes alıyor.", color = Warm)
                     Button(onClick = { powered = false; resetRun() }) { Text("Turu yeniden oyna") }
+                } else if (collapsed) {
+                    Button(onClick = { resetRun() }) { Text("Yeniden dene") }
                 } else {
                     Text(
                         "Eski kablo izi: $routeProgress / ${CableStops.size} · Fener açıkken ışık azalır.",
