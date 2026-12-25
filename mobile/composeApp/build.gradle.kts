@@ -1,12 +1,16 @@
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
-    alias(libs.plugins.androidApplication)
+    alias(libs.plugins.androidKotlinMultiplatformLibrary)
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
 }
 
 kotlin {
-    androidTarget()
+    android {
+        namespace = "com.mahalle.sonisik.shared"
+        compileSdk = 37
+        minSdk = 24
+    }
 
     listOf(iosArm64(), iosSimulatorArm64(), iosX64()).forEach { target ->
         target.binaries.framework {
@@ -22,21 +26,5 @@ kotlin {
             implementation(compose.material3)
             implementation(compose.ui)
         }
-        androidMain.dependencies {
-            implementation(libs.androidx.activity.compose)
-        }
-    }
-}
-
-android {
-    namespace = "com.mahalle.sonisik"
-    compileSdk = 37
-
-    defaultConfig {
-        applicationId = "com.mahalle.sonisik"
-        minSdk = 24
-        targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
     }
 }
