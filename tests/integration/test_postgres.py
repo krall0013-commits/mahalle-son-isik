@@ -25,7 +25,6 @@ from app.repositories.finish import (
 from app.repositories.recovery import (
     AlreadyRecoveredError,
     DecisionRequiredError,
-    InsufficientBagCapacityError,
     recover_lost_bag_atomically,
 )
 from app.repositories.runs import (
