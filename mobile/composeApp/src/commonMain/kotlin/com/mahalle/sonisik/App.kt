@@ -231,7 +231,7 @@ private fun StreetScene(
         modifier = Modifier
             .fillMaxSize()
             .background(Night)
-            // Keys intentionally stable: lantern/route changes must not cancel an active drag.
+            // Stable keys: lantern/route changes must not cancel an active drag.
             .pointerInput(Unit) {
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = false)
@@ -240,7 +240,7 @@ private fun StreetScene(
                         down.position.y / size.height,
                     )
                     var dragged = false
-                    val dragResult = drag(down.id) { change ->
+                    drag(down.id) { change ->
                         if (change.positionChange() != Offset.Zero) {
                             change.consume()
                             val point = Offset(
@@ -258,10 +258,6 @@ private fun StreetScene(
                     if (!dragged) {
                         latestOnTap(origin)
                     } else {
-                        latestOnDragEnd()
-                    }
-                    // drag() returns false if the pointer was cancelled; still end cleanly.
-                    if (dragged && !dragResult) {
                         latestOnDragEnd()
                     }
                 }
