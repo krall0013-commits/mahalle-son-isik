@@ -1,5 +1,7 @@
 package com.mahalle.sonisik
 
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.animateOffsetAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectDragGestures
@@ -49,6 +51,7 @@ private val LampPoint = Offset(0.88f, 0.22f)
 @Composable
 fun App() {
     var player by remember { mutableStateOf(Offset(0.14f, 0.82f)) }
+    val animatedPlayer by animateOffsetAsState(targetValue = player, animationSpec = tween(durationMillis = 220))
     var lanternOn by remember { mutableStateOf(false) }
     var light by remember { mutableFloatStateOf(100f) }
     var routeProgress by remember { mutableIntStateOf(0) }
@@ -97,7 +100,7 @@ fun App() {
 
                 Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
                     StreetScene(
-                        player = player,
+                        player = animatedPlayer,
                         lanternOn = lanternOn,
                         routeProgress = routeProgress,
                         powered = powered,
