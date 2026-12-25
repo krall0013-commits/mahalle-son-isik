@@ -277,14 +277,18 @@ async def test_finish_insert_failure_rolls_back_terminal_transition(db):
 
 @pytest.mark.integration
 async def test_recovery_success_idempotency_and_already_recovered(db):
+    """Success path uses memory-only items: non-memory selection remains deferred."""
     bag_id = uuid.uuid4()
-    lost_items = [{"item_id": "lamp"}, {"item_id": "photo"}]
+    lost_items = [
+        {"item_id": "memory-lamp", "is_memory": True},
+        {"item_id": "memory-photo", "is_memory": True},
+    ]
     async with db() as session:
         session.add(
             PlayerState(
                 player_id="player",
                 bag_slots=6,
-                items=[{"item_id": f"existing-{i}"} for i in range(6)],
+                items=[{"item_id": f"existing-{i}", "slot_cost": 1} for i in range(6)],
                 state={},
                 updated_at_utc_ms=1,
             )
@@ -313,7 +317,7 @@ async def test_recovery_success_idempotency_and_already_recovered(db):
     async with db() as session:
         player = await session.get(PlayerState, "player")
         bag = await session.get(LostBag, bag_id)
-        assert player is not None and player.bag_slots == 8
+        assert player is not None and player.bag_slots == 6
         assert player.items[-2:] == lost_items
         assert bag is not None and bag.recovered_at_utc_ms == 2
 
@@ -326,13 +330,16 @@ async def test_recovery_success_idempotency_and_already_recovered(db):
 
 @pytest.mark.integration
 async def test_insufficient_recovery_capacity_changes_nothing(db):
+    """Under deferred item-selection, non-memory bags raise DecisionRequired
+    before capacity mutation; state must remain unchanged.
+    """
     bag_id = uuid.uuid4()
     async with db() as session:
         session.add(
             PlayerState(
                 player_id="player",
                 bag_slots=8,
-                items=[{"item_id": f"existing-{i}"} for i in range(8)],
+                items=[{"item_id": f"existing-{i}", "slot_cost": 1} for i in range(8)],
                 state={},
                 updated_at_utc_ms=1,
             )
@@ -342,13 +349,13 @@ async def test_insufficient_recovery_capacity_changes_nothing(db):
                 id=bag_id,
                 player_id="player",
                 base_slots=5,
-                items=[{"item_id": "lamp"}],
+                items=[{"item_id": "lamp", "slot_cost": 1}],
                 created_at_utc_ms=1,
             )
         )
         await session.commit()
     async with db() as session:
-        with pytest.raises(InsufficientBagCapacityError):
+        with pytest.raises(DecisionRequiredError):
             await recover_lost_bag_atomically(
                 session, bag_id, "player", "recover-too-full", lambda: 2
             )
@@ -380,7 +387,7 @@ async def test_recovery_requires_decision_only_when_item_selection_is_needed(db)
                 id=bag_id,
                 player_id="player",
                 base_slots=5,
-                items=[{"item_id": str(i)} for i in range(3)],
+                items=[{"item_id": str(i), "slot_cost": 1} for i in range(3)],
                 created_at_utc_ms=1,
             )
         )
