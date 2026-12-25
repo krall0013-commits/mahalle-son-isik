@@ -28,7 +28,7 @@ jobs:
         with:
           packages: platform-tools
       - name: Install Android SDK
-        run: sdkmanager "platforms;android-37" "build-tools;37.0.0"
+        run: sdkmanager "platforms;android-37.0" "build-tools;37.0.0"
       - name: Assemble Android debug app
         working-directory: mobile
         run: gradle :androidApp:assembleDebug
