@@ -38,8 +38,8 @@
 - [x] Anı Feneri ve ışık tüketim sayacı eklendi.
 - [x] Eski kablo izi ve üç sıralı rota hedefi eklendi.
 - [x] Jeneratör etkileşimi ve tek lamba başarı durumu eklendi.
-- [ ] Android build: NOT RUN / doğrulanmadı.
-- [ ] iOS Simulator framework build: NOT RUN / doğrulanmadı.
+- [x] Android JVM testleri ve debug build: SUCCESS — Mobile CI run `51807676373` (JVM testleri ve `:androidApp:assembleDebug`).
+- [ ] iOS Simulator framework build: NOT VERIFIED — Mobile CI run `51807676373` içinde iOS işi `cancelled`; framework derlemesi tamamlanmadı.
 - [ ] Gerçek cihaz testi: NOT RUN.
 - [ ] Beş oyunculu deneyim testi: NOT RUN.
 
