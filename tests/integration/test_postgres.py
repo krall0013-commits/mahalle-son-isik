@@ -328,6 +328,61 @@ async def test_recovery_success_idempotency_and_already_recovered(db):
 
 
 @pytest.mark.integration
+async def test_same_recovery_request_id_can_target_different_bags(db):
+    first_bag_id = uuid.uuid4()
+    second_bag_id = uuid.uuid4()
+    async with db() as session:
+        session.add(
+            PlayerState(
+                player_id="player",
+                bag_slots=0,
+                items=[],
+                state={},
+                updated_at_utc_ms=1,
+            )
+        )
+        for bag_id, item_id in (
+            (first_bag_id, "memory-first"),
+            (second_bag_id, "memory-second"),
+        ):
+            session.add(
+                LostBag(
+                    id=bag_id,
+                    player_id="player",
+                    base_slots=0,
+                    items=[{"item_id": item_id, "is_memory": True}],
+                    created_at_utc_ms=1,
+                )
+            )
+        await session.commit()
+
+    async with db() as session:
+        first = await recover_lost_bag_atomically(
+            session, first_bag_id, "player", "recover-shared", lambda: 2
+        )
+    async with db() as session:
+        second = await recover_lost_bag_atomically(
+            session, second_bag_id, "player", "recover-shared", lambda: 3
+        )
+
+    assert first["lost_bag_id"] == str(first_bag_id)
+    assert second["lost_bag_id"] == str(second_bag_id)
+    async with db() as session:
+        requests = (
+            await session.scalars(
+                select(RecoveryRequest).where(
+                    RecoveryRequest.recovery_request_id == "recover-shared"
+                )
+            )
+        ).all()
+        assert len(requests) == 2
+        assert {request.bag_id for request in requests} == {
+            first_bag_id,
+            second_bag_id,
+        }
+
+
+@pytest.mark.integration
 async def test_insufficient_recovery_capacity_changes_nothing(db):
     """Under deferred item-selection, non-memory bags raise DecisionRequired
     before capacity mutation; state must remain unchanged.
