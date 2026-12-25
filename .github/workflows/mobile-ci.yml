@@ -30,6 +30,9 @@ jobs:
           packages: platform-tools
       - name: Install Android SDK
         run: sdkmanager "platforms;android-37.2" "build-tools;37.0.0"
+      - name: Unit tests (common)
+        working-directory: mobile
+        run: gradle :composeApp:testDebugUnitTest --tests "com.mahalle.sonisik.StreetLogicTest" || gradle :composeApp:cleanAllTests :composeApp:allTests
       - name: Assemble Android debug app
         working-directory: mobile
         run: gradle :androidApp:assembleDebug
