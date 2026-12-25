@@ -365,7 +365,13 @@ async def test_insufficient_recovery_capacity_changes_nothing(db):
         assert player.updated_at_utc_ms == 1
         assert len(player.items) == 8
         assert bag is not None and bag.recovered_at_utc_ms is None
-        assert await session.get(RecoveryRequest, "recover-too-full") is None
+        previous = await session.scalar(
+            select(RecoveryRequest).where(
+                RecoveryRequest.recovery_request_id == "recover-too-full",
+                RecoveryRequest.bag_id == bag_id,
+            )
+        )
+        assert previous is None
 
 
 @pytest.mark.integration
