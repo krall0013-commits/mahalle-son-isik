@@ -16,6 +16,9 @@ kotlin {
         minSdk = 24
     }
 
+    // Host unit tests for pure street logic without requiring a device/emulator.
+    jvm()
+
     listOf(iosArm64(), iosSimulatorArm64(), iosX64()).forEach { target ->
         target.binaries.framework {
             baseName = "ComposeApp"
