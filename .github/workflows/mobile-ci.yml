@@ -2,7 +2,7 @@ name: Mobile CI
 
 on:
   push:
-    branches: [mobile-kmp-skeleton, playable-compose-prototype]
+    branches: [mobile-kmp-skeleton]
     paths:
       - "mobile/**"
       - ".github/workflows/mobile-ci.yml"
@@ -42,9 +42,6 @@ jobs:
         run: gradle :androidApp:assembleDebug
 
   ios-framework:
-    # Prior macos-26 jobs queued ~15m with no runner_name then cancelled.
-    # macos-15 also queued without assignment under concurrent PR runs.
-    # macos-latest (arm64) + concurrency cancel reduces idle queue pile-up.
     runs-on: macos-latest
     timeout-minutes: 35
     steps:
