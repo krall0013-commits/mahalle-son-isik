@@ -125,3 +125,31 @@ Repository additions:
 **Verification status at this record:** Mobile CI run `51749122586` was queued when checked. Android/iOS build results are therefore **PENDING / NOT YET VERIFIED**. No local Android or Xcode build was run in this work session. The existing backend CI runs `51748055757` and `51748061616` for backend commit `fe578be2...` completed successfully; they do not validate the mobile code.
 
 This mobile slice is separate from backend completion and does not authorize gameplay or later product slices.
+
+
+## 9. Playable Compose prototype (separate proposed implementation)
+
+**User decision:** Prototype scope accepted on 2026-12-25.  
+**Branch:** `playable-compose-prototype`  
+**Pull request:** [#3](https://github.com/krall0013-commits/mahalle-son-isik/pull/3) — OPEN / DRAFT / NOT MERGED.
+
+The branch adds a local-only Compose Canvas prototype:
+- one dark street scene and continuous touch/drag player movement (no teleport to tap);
+- Anı Feneri toggle with provisional light drain;
+- a historical cable route with three sequential waypoints;
+- generator interaction and one lamp lit for the current app session only.
+
+Explicitly excluded: account, server, API, online sync, LostBag/recovery, asynchronous interaction, co-op, and payments.
+
+**Verification (evidence separation — do not collapse):**
+
+| Check | Status | Evidence |
+| --- | --- | --- |
+| Android JVM unit tests (`:composeApp:jvmTest`) | **SUCCESS** | Mobile CI run [51807676373](https://github.com/krall0013-commits/mahalle-son-isik/actions/runs/51807676373) on commit in the `44d67a46…` / `44f85fd0…` line; job step `StreetLogic unit tests (jvm)` succeeded. |
+| Android debug build (`:androidApp:assembleDebug`) | **SUCCESS** | Same Mobile CI run `51807676373`; `BUILD SUCCESSFUL`. SDK `platforms;android-37.2` / `compileSdk` minorApiLevel 2 retained. |
+| iOS Simulator framework (`linkDebugFrameworkIosSimulatorArm64`) | **NOT VERIFIED** | In run `51807676373` the iOS job was cancelled / never completed a successful framework link. No green iOS job log is claimed. |
+| Real-device testing | **NOT RUN** | — |
+| Five-player observation test | **NOT RUN** | — |
+| Fun / playability hypothesis | **NOT VERIFIED** | CI build success is not playtest evidence. |
+
+**Governance:** PR #3 stays draft and unmerged. Backend CI success on other commits does not count as mobile verification. Adding prototype code to the repository is not, by itself, proof of build success or that the entertainment hypothesis holds; Android CI success is recorded above as a separate, limited claim.

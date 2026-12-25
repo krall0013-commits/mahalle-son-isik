@@ -12,9 +12,14 @@ on:
       - ".github/workflows/mobile-ci.yml"
   workflow_dispatch:
 
+concurrency:
+  group: mobile-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   android:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -25,14 +30,20 @@ jobs:
         with:
           gradle-version: "9.8.1"
       - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
       - name: Install Android SDK
-        run: sdkmanager "platforms;android-37" "build-tools;37.0.0"
+        run: sdkmanager "platforms;android-37.2" "build-tools;37.0.0"
+      - name: StreetLogic unit tests (jvm)
+        working-directory: mobile
+        run: gradle :composeApp:jvmTest
       - name: Assemble Android debug app
         working-directory: mobile
         run: gradle :androidApp:assembleDebug
 
   ios-framework:
-    runs-on: macos-26
+    runs-on: macos-latest
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
