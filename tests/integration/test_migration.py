@@ -25,6 +25,7 @@ def test_alembic_upgrade_head(postgres_url):
     )
     assert result.returncode == 0, result.stdout + result.stderr
 
+
 @pytest.mark.integration
 def test_alembic_downgrade_base_and_reupgrade_head(postgres_url):
     """The complete migration chain can be rolled back and applied again."""
