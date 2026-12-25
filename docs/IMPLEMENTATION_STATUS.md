@@ -134,11 +134,22 @@ This mobile slice is separate from backend completion and does not authorize gam
 **Pull request:** [#3](https://github.com/krall0013-commits/mahalle-son-isik/pull/3) — OPEN / DRAFT / NOT MERGED.
 
 The branch adds a local-only Compose Canvas prototype:
-- one dark street scene and touch/drag player movement;
+- one dark street scene and continuous touch/drag player movement (no teleport to tap);
 - Anı Feneri toggle with provisional light drain;
 - a historical cable route with three sequential waypoints;
-- generator interaction and one lamp lit for the current app session.
+- generator interaction and one lamp lit for the current app session only.
 
 Explicitly excluded: account, server, API, online sync, LostBag/recovery, asynchronous interaction, co-op, and payments.
 
-**Verification:** Android build NOT RUN; iOS Simulator framework build NOT RUN; real-device testing NOT RUN; five-player playtest NOT RUN. The implementation is not yet verified as buildable or playable. The five-player criteria remain evaluation targets, not completed results.
+**Verification (evidence separation — do not collapse):**
+
+| Check | Status | Evidence |
+| --- | --- | --- |
+| Android JVM unit tests (`:composeApp:jvmTest`) | **SUCCESS** | Mobile CI run [51807676373](https://github.com/krall0013-commits/mahalle-son-isik/actions/runs/51807676373) on commit in the `44d67a46…` / `44f85fd0…` line; job step `StreetLogic unit tests (jvm)` succeeded. |
+| Android debug build (`:androidApp:assembleDebug`) | **SUCCESS** | Same Mobile CI run `51807676373`; `BUILD SUCCESSFUL`. SDK `platforms;android-37.2` / `compileSdk` minorApiLevel 2 retained. |
+| iOS Simulator framework (`linkDebugFrameworkIosSimulatorArm64`) | **NOT VERIFIED** | In run `51807676373` the iOS job was cancelled / never completed a successful framework link. No green iOS job log is claimed. |
+| Real-device testing | **NOT RUN** | — |
+| Five-player observation test | **NOT RUN** | — |
+| Fun / playability hypothesis | **NOT VERIFIED** | CI build success is not playtest evidence. |
+
+**Governance:** PR #3 stays draft and unmerged. Backend CI success on other commits does not count as mobile verification. Adding prototype code to the repository is not, by itself, proof of build success or that the entertainment hypothesis holds; Android CI success is recorded above as a separate, limited claim.
