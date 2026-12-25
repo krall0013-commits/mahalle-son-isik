@@ -1,7 +1,7 @@
 # Implementation Status — Mahalle: Son Işık
 
-**Snapshot commit:** `ccdd20a621c9321c41c5439cb1f1449c40126597`  
-**Branch:** `glowing-chainsaw`  
+**Snapshot commit:** `496d1f290b4c9cf3e938ecc9b487ea691705ef60` (mobile scaffold snapshot)  
+**Branch:** `mobile-kmp-skeleton` (based on `glowing-chainsaw`)  
 **Pull request:** [#1](https://github.com/krall0013-commits/mahalle-son-isik/pull/1) — OPEN  
 **Record date:** 2026-12-25
 
@@ -102,3 +102,26 @@ The following are not to be implemented by inference:
 3. Review findings and make only in-scope corrections.
 4. Run CI again and record exact commit/run evidence.
 5. Reassess phase status separately from technical test status.
+
+
+## 8. Mobile client foundation (new, separate slice)
+
+**Decision:** Kotlin Multiplatform + Compose Multiplatform, accepted by the user on 2026-12-25.
+
+**Implementation branch:** `mobile-kmp-skeleton`  
+**Base backend branch:** `glowing-chainsaw` at `fe578be2a48eb3da2a57bd19bc021c563b8a3b3b`  
+**Mobile scaffold commit:** `496d1f290b4c9cf3e938ecc9b487ea691705ef60`  
+**Pull request:** not created yet.
+
+Repository additions:
+- `mobile/composeApp`: common Compose UI and Kotlin/Native framework entry point.
+- `mobile/androidApp`: Android launcher application.
+- `mobile/iosApp`: SwiftUI host source.
+- `mobile/gradle`: pinned Kotlin, Compose, and Android Gradle plugin versions.
+- `.github/workflows/mobile-ci.yml`: Android debug app and iOS Simulator framework build jobs.
+
+**Scope boundary:** non-interactive app shell only. No gameplay, local simulation, offline checkpoint chain/persistence, authentication, network client, Recovery flow, or unresolved product decision was implemented. The iOS SwiftUI host source exists, but an Xcode project/workspace and signing configuration have not been generated.
+
+**Verification status at this record:** Mobile CI run `51749122586` was queued when checked. Android/iOS build results are therefore **PENDING / NOT YET VERIFIED**. No local Android or Xcode build was run in this work session. The existing backend CI runs `51748055757` and `51748061616` for backend commit `fe578be2...` completed successfully; they do not validate the mobile code.
+
+This mobile slice is separate from backend completion and does not authorize gameplay or later product slices.
