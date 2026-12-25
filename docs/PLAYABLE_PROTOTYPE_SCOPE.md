@@ -29,18 +29,21 @@
 - Işık tükenirse tur sıfırlanır; kalıcı mahalle ilerlemesi henüz modellenmez.
 - Işık tüketim hızı ve rota mesafeleri oynanış denemesinde ayarlanacak geçici değerlerdir.
 - Tek lamba yakıldıktan sonra başarı durumu prototip oturumu içinde korunur; uygulama kapatılıp açıldığında kalıcı kayıt garantisi yoktur.
-- Karakter hareketi dokunma hedefi ve sürükleme ile yapılır.
+- Karakter hareketi dokunma hedefi (kademeli yürüyüş) ve sürükleme ile yapılır; ışınlama yoktur.
 
 ## Durum / kanıt
+
+Kanıtlar birbirine karıştırılmamalıdır:
 
 - [x] Compose Canvas tabanlı tek sokak sahnesi eklendi.
 - [x] Dokunma ve sürükleme ile karakter konumu değiştiriliyor.
 - [x] Anı Feneri ve ışık tüketim sayacı eklendi.
 - [x] Eski kablo izi ve üç sıralı rota hedefi eklendi.
 - [x] Jeneratör etkileşimi ve tek lamba başarı durumu eklendi.
-- [x] Android JVM testleri ve debug build: SUCCESS — Mobile CI run `51807676373` (JVM testleri ve `:androidApp:assembleDebug`).
-- [ ] iOS Simulator framework build: NOT VERIFIED — Mobile CI run `51807676373` içinde iOS işi `cancelled`; framework derlemesi tamamlanmadı.
-- [ ] Gerçek cihaz testi: NOT RUN.
-- [ ] Beş oyunculu deneyim testi: NOT RUN.
+- [x] Android JVM testleri ve debug build: **SUCCESS** — Mobile CI run [`51807676373`](https://github.com/krall0013-commits/mahalle-son-isik/actions/runs/51807676373) (`:composeApp:jvmTest` ve `:androidApp:assembleDebug`).
+- [ ] iOS Simulator framework build: **NOT VERIFIED** — aynı Mobile CI çalışmasında iOS işi tamamlanmış başarılı framework derlemesi üretmedi (`cancelled` / runner kuyruğu).
+- [ ] Gerçek cihaz testi: **NOT RUN**.
+- [ ] Beş oyunculu deneyim testi: **NOT RUN**.
+- [ ] Eğlence / oynanabilirlik hipotezi: **NOT VERIFIED**.
 
-Bu prototip kodunun depoya eklenmesi, build/test başarısı veya eğlence hipotezinin doğrulandığı anlamına gelmez.
+**Ayrım:** Kodun depoya eklenmesi tek başına build/test veya eğlence kanıtı değildir. Android JVM testleri ve debug build için yukarıdaki SUCCESS kaydı yalnızca o Mobile CI çalışmasının yürüttüğü kontrolleri kanıtlar; iOS, gerçek cihaz, beş oyunculu gözlem ve eğlence hipotezi ayrı kanıt ister ve henüz doğrulanmamıştır.
