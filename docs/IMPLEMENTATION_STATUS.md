@@ -125,3 +125,20 @@ Repository additions:
 **Verification status at this record:** Mobile CI run `51749122586` was queued when checked. Android/iOS build results are therefore **PENDING / NOT YET VERIFIED**. No local Android or Xcode build was run in this work session. The existing backend CI runs `51748055757` and `51748061616` for backend commit `fe578be2...` completed successfully; they do not validate the mobile code.
 
 This mobile slice is separate from backend completion and does not authorize gameplay or later product slices.
+
+
+## 9. Playable Compose prototype (separate proposed implementation)
+
+**User decision:** Prototype scope accepted on 2026-12-25.  
+**Branch:** `playable-compose-prototype`  
+**Pull request:** [#3](https://github.com/krall0013-commits/mahalle-son-isik/pull/3) — OPEN / DRAFT / NOT MERGED.
+
+The branch adds a local-only Compose Canvas prototype:
+- one dark street scene and touch/drag player movement;
+- Anı Feneri toggle with provisional light drain;
+- a historical cable route with three sequential waypoints;
+- generator interaction and one lamp lit for the current app session.
+
+Explicitly excluded: account, server, API, online sync, LostBag/recovery, asynchronous interaction, co-op, and payments.
+
+**Verification:** Android build NOT RUN; iOS Simulator framework build NOT RUN; real-device testing NOT RUN; five-player playtest NOT RUN. The implementation is not yet verified as buildable or playable. The five-player criteria remain evaluation targets, not completed results.
