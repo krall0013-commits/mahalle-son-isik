@@ -30,11 +30,9 @@ jobs:
           packages: platform-tools
       - name: Install Android SDK
         run: sdkmanager "platforms;android-37.2" "build-tools;37.0.0"
-      - name: StreetLogic unit tests (Android host)
+      - name: StreetLogic unit tests (jvm)
         working-directory: mobile
-        run: |
-          gradle :composeApp:tasks --group verification
-          gradle :composeApp:testAndroidHostTest || gradle :composeApp:testDebugUnitTest
+        run: gradle :composeApp:jvmTest
       - name: Assemble Android debug app
         working-directory: mobile
         run: gradle :androidApp:assembleDebug
