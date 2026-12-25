@@ -34,7 +34,9 @@ Gerçek zamanlı eşli oyun ilk MVP kapsamının dışındadır; sonraki sürüm
 | Entegrasyon testleri | testcontainers / PostgreSQL servisi |
 | Kod kalitesi | Ruff, mypy |
 
-PostgreSQL kalıcı verinin doğruluk kaynağıdır. Redis hızlandırıcı ve geçici veri katmanı olarak kullanılır.\n\nMobil istemci Kotlin Multiplatform + Compose Multiplatform kullanır; ortak arayüz ve platform bağımlı giriş noktaları ayrıdır.
+PostgreSQL kalıcı verinin doğruluk kaynağıdır. Redis hızlandırıcı ve geçici veri katmanı olarak kullanılır.
+
+Mobil istemci Kotlin Multiplatform + Compose Multiplatform kullanır; ortak arayüz ve platform bağımlı giriş noktaları ayrıdır.
 
 ## 3. Mimari
 
@@ -42,7 +44,12 @@ Proje, saf domain mantığını altyapı ve API katmanlarından ayırır.
 
 ```text
 mahalle-son-isik/
-├── mobile/\n│   ├── composeApp/       # ortak Compose UI + iOS framework\n│   ├── androidApp/       # Android uygulama kabuğu\n│   ├── iosApp/           # SwiftUI host kaynakları\n│   └── gradle/           # mobil build sürümleri\n├── app/
+├── mobile/
+│   ├── composeApp/       # ortak Compose UI + iOS framework
+│   ├── androidApp/       # Android uygulama kabuğu
+│   ├── iosApp/           # SwiftUI host kaynakları
+│   └── gradle/           # mobil build sürümleri
+├── app/
 │   ├── api/
 │   │   ├── routes_runs.py
 │   │   ├── routes_recovery.py
@@ -87,7 +94,11 @@ mahalle-son-isik/
 
 Ağaç, mevcut depo iskeletini gösterir; bazı platform yapılandırmaları (özellikle Xcode proje dosyası) henüz oluşturulmamıştır.
 
-## 4. Mobil istemci\n\nMobil teknoloji kararı: **Kotlin Multiplatform + Compose Multiplatform**. `mobile/composeApp` ortak UI ve Kotlin/Native framework'ünü, `mobile/androidApp` Android launcher uygulamasını, `mobile/iosApp` SwiftUI host kaynaklarını içerir. Bu dilim yalnızca uygulama kabuğudur; oyun mekaniği, yerel simülasyon, offline checkpoint saklama, kimlik doğrulama, API bağlantısı ve Recovery akışı uygulanmış değildir. Xcode proje/signing dosyaları henüz yoktur. Ayrıntı: [mobile/README.md](mobile/README.md).\n\n## 5. Temel teknik ilkeler
+## 4. Mobil istemci
+
+Mobil teknoloji kararı: **Kotlin Multiplatform + Compose Multiplatform**. `mobile/composeApp` ortak UI ve Kotlin/Native framework'ünü, `mobile/androidApp` Android launcher uygulamasını, `mobile/iosApp` SwiftUI host kaynaklarını içerir. Bu dilim yalnızca uygulama kabuğudur; oyun mekaniği, yerel simülasyon, offline checkpoint saklama, kimlik doğrulama, API bağlantısı ve Recovery akışı uygulanmış değildir. Xcode proje/signing dosyaları henüz yoktur. Ayrıntı: [mobile/README.md](mobile/README.md).
+
+## 5. Temel teknik ilkeler
 
 ### Sunucu otoritesi
 
